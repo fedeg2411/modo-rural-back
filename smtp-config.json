@@ -1,0 +1,37 @@
+{
+  "smtpConfigs": [
+    {
+      "target": "notificaciones",
+      "from": "notificaciones@modorural.com",
+      "host": "c2691918.ferozo.com",
+      "port": 465,
+      "secure": true,
+      "auth": {
+        "user": "notificaciones@modorural.com",
+        "pass": "Gabriel@124"
+      }
+    },
+    {
+      "target": "ventas",
+      "from": "ventas@modorural.com",
+      "host": "c2691918.ferozo.com",
+      "port": 465,
+      "secure": true,
+      "auth": {
+        "user": "ventas@modorural.com",
+        "pass": "Santiago@124"
+      }
+    },
+    {
+      "target": "usuarios",
+      "from": "usuarios@modorural.com",
+      "host": "c2691918.ferozo.com",
+      "port": 465,
+      "secure": true,
+      "auth": {
+        "user": "usuarios@modorural.com",
+        "pass": "GabSan@124"
+      }
+    }
+  ]
+}

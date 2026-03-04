@@ -1,0 +1,40 @@
+{
+  "endpoint": "/listings/:id/whatsapp",
+  "method": "GET",
+  "description": "Obtiene el número de WhatsApp de una publicación y si el usuario tiene WhatsApp Listening activado en su plan.",
+  "authentication": "No requerida",
+  "params": {
+    "id": "string (UUID de la publicación)"
+  },
+  "response": {
+    "listingId": "string (UUID de la publicación)",
+    "whatsappNumber": "string|null (número de WhatsApp, null si no está disponible)",
+    "whatsappListeningEnabled": "boolean (si el usuario tiene whatsappListening en su plan)"
+  },
+  "example_request": "GET /listings/5147a3e2-684e-4de6-a8c3-1ba7a0c5103/whatsapp",
+  "example_response_with_whatsapp": {
+    "listingId": "5147a3e2-684e-4de6-a8c3-1ba7a0c5103",
+    "whatsappNumber": "+59894272390",
+    "whatsappListeningEnabled": true
+  },
+  "example_response_without_whatsapp": {
+    "listingId": "5147a3e2-684e-4de6-a8c3-1ba7a0c5103",
+    "whatsappNumber": null,
+    "whatsappListeningEnabled": false
+  },
+  "use_cases": [
+    "Obtener el número de WhatsApp para contactar al vendedor",
+    "Mostrar botón de contacto por WhatsApp en la tarjeta de la publicación",
+    "Verificar si el usuario tiene la funcionalidad de escucha de WhatsApp activada",
+    "Mostrar información sobre si la comunicación será monitoreada por el sistema",
+    "Endpoint ligero para evitar traer toda la publicación si solo necesitas el WhatsApp"
+  ],
+  "notes": [
+    "Es un endpoint muy ligero que solo devuelve 3 campos",
+    "Retorna NotFoundException si la publicación no existe",
+    "El whatsappNumber puede ser null si el usuario no lo proporcionó",
+    "whatsappListeningEnabled es true si el usuario tiene ese feature en su plan",
+    "No requiere autenticación, es público",
+    "Deberías mostrar un mensaje diferente si whatsappListeningEnabled es true (ej: 'Este vendedor monitorea mensajes de WhatsApp')"
+  ]
+}

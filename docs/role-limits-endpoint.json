@@ -1,0 +1,67 @@
+{
+  "endpoint": "/role-limits",
+  "method": "GET",
+  "description": "Devuelve todos los límites y configuraciones de cada rol.",
+  "response": [
+    {
+      "role": "administrador",
+      "maxListings": 9999,
+      "maxContactRequests": 9999,
+      "maxMediaPerListing": 9999,
+      "canVerifyListings": true,
+      "whatsappListening": true,
+      "canAccessAdmin": true,
+      "iconName": "Shield",
+      "primaryColor": "#9333ea",
+      "bgGradient": "from-purple-50 to-purple-100/50",
+      "borderColor": "border-purple-200",
+      "depth": 99,
+      "price": null
+    },
+    {
+      "role": "usuario",
+      "maxListings": 3,
+      "maxContactRequests": 9999,
+      "maxMediaPerListing": 6,
+      "canVerifyListings": false,
+      "whatsappListening": false,
+      "canAccessAdmin": false,
+      "iconName": "Zap",
+      "primaryColor": "#6b7280",
+      "bgGradient": "from-gray-50 to-gray-100/50",
+      "borderColor": "border-gray-200",
+      "depth": 1,
+      "price": 0
+    },
+    {
+      "role": "usuario_diamond",
+      "maxListings": 14,
+      "maxContactRequests": 9999,
+      "maxMediaPerListing": 9,
+      "canVerifyListings": true,
+      "whatsappListening": true,
+      "canAccessAdmin": false,
+      "iconName": "Crown",
+      "primaryColor": "#ca8a04",
+      "bgGradient": "from-yellow-50 to-yellow-100/50",
+      "borderColor": "border-yellow-200",
+      "depth": 3,
+      "price": 1200
+    },
+    {
+      "role": "usuario_plus",
+      "maxListings": 1,
+      "maxContactRequests": 9999,
+      "maxMediaPerListing": 12,
+      "canVerifyListings": false,
+      "whatsappListening": false,
+      "canAccessAdmin": false,
+      "iconName": "Star",
+      "primaryColor": "#2563eb",
+      "bgGradient": "linear-gradient(135deg, rgb(37, 99, 235), rgb(59, 130, 246))",
+      "borderColor": "border-blue-200",
+      "depth": 2,
+      "price": 600
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "endpoint": "/role-limits/user/plan-info",
+  "method": "GET",
+  "description": "Obtiene solo la información del plan del usuario autenticado para mostrar en la publicación. Devuelve detalles visuales del plan sin límites ni características técnicas.",
+  "authentication": "Requiere autenticación (Bearer token o sesión Supabase)",
+  "use_case": "Mostrar en la tarjeta/header de la publicación: nombre del plan, colores, ícono y precio",
+  "response": {
+    "plan": {
+      "role": "string (nombre del rol, ej: premium)",
+      "name": "string (nombre formateado, ej: Premium)",
+      "primaryColor": "string (color principal del plan, ej: #667eea)",
+      "bgGradient": "string (gradiente de fondo, ej: #667eea,#764ba2)",
+      "iconName": "string (nombre del ícono, ej: Crown)",
+      "price": "number|null (precio del plan, null si es gratuito)"
+    }
+  },
+  "example_request": "GET /role-limits/user/plan-info",
+  "example_response": {
+    "plan": {
+      "role": "premium",
+      "name": "Premium",
+      "primaryColor": "#667eea",
+      "bgGradient": "#667eea,#764ba2",
+      "iconName": "Crown",
+      "price": 9.99
+    }
+  },
+  "frontend_usage": {
+    "description": "Ejemplo de cómo usar este endpoint en el frontend",
+    "example": {
+      "fetch_call": "const response = await fetch('/role-limits/user/plan-info', { headers: { 'Authorization': `Bearer ${token}` } }); const data = await response.json();",
+      "display_on_listing": {
+        "header_background": "data.plan.bgGradient",
+        "header_color": "data.plan.primaryColor",
+        "plan_name": "data.plan.name",
+        "plan_icon": "data.plan.iconName",
+        "plan_price": "data.plan.price ? `$${data.plan.price}` : 'Gratuito'"
+      }
+    }
+  },
+  "notes": [
+    "Este endpoint es más ligero que /role-limits/user/plan",
+    "Ideal para mostrar en la tarjeta de la publicación",
+    "No devuelve límites ni características técnicas",
+    "Perfecto para UI/UX que necesita solo información visual del plan"
+  ]
+}

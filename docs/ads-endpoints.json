@@ -1,0 +1,302 @@
+{
+  "adSlots": {
+    "list": {
+      "method": "GET",
+      "path": "/ad-slots",
+      "description": "Lista todos los slots de anuncios disponibles con su configuración y ubicación.",
+      "authentication": "Público",
+      "response": [
+        {
+          "key": "main_banner",
+          "name": "Banner Principal",
+          "description": "Banner principal del home",
+          "adUbication": "ad_slot",
+          "isActive": true,
+          "durationMs": 5000,
+          "tabs": [
+            {
+              "key": "default",
+              "label": "General",
+              "width_pct": 100,
+              "order": 1
+            }
+          ],
+          "createdAt": "2025-12-01T10:00:00Z",
+          "updatedAt": "2025-12-08T10:00:00Z"
+        }
+      ]
+    },
+    "adminCreate": {
+      "method": "POST",
+      "path": "/ad-slots/admin",
+      "description": "Crea un nuevo slot de anuncios. Solo admin.",
+      "authentication": "Admin",
+      "request": {
+        "key": "sidebar",
+        "label": "Sidebar Derecho",
+        "adUbication": "card",
+        "durationMs": 5000,
+        "tabs": [
+          {
+            "key": "section1",
+            "label": "Sección 1",
+            "width_pct": 100,
+            "order": 1
+          }
+        ]
+      },
+      "response": {
+        "key": "sidebar",
+        "name": "Sidebar Derecho",
+        "adUbication": "card",
+        "isActive": true,
+        "durationMs": 5000,
+        "tabs": [
+          {
+            "key": "section1",
+            "label": "Sección 1",
+            "width_pct": 100
+          }
+        ],
+        "createdAt": "2025-12-08T12:00:00Z",
+        "updatedAt": "2025-12-08T12:00:00Z"
+      }
+    },
+    "adminUpdate": {
+      "method": "PATCH",
+      "path": "/ad-slots/admin/:key",
+      "description": "Actualiza un slot de anuncios existente. Solo admin.",
+      "authentication": "Admin",
+      "request": {
+        "label": "Sidebar Actualizado",
+        "adUbication": "ad_slot",
+        "durationMs": 3000,
+        "tabs": []
+      },
+      "response": {
+        "key": "sidebar",
+        "name": "Sidebar Actualizado",
+        "adUbication": "ad_slot",
+        "isActive": true,
+        "durationMs": 3000
+      }
+    },
+    "adminDelete": {
+      "method": "DELETE",
+      "path": "/ad-slots/admin/:key",
+      "description": "Elimina un slot de anuncios. Solo admin.",
+      "authentication": "Admin",
+      "response": {
+        "success": true
+      }
+    }
+  },
+  "ads": {
+    "render": {
+      "method": "GET",
+      "path": "/ads/render",
+      "description": "Obtiene anuncios activos para un slot/tab. El frontend los usa para renderizar. Pública.",
+      "authentication": "Público",
+      "queryParams": {
+        "slotKey": "main_banner",
+        "tabKey": "default"
+      },
+      "response": [
+        {
+          "id": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+          "slotKey": "main_banner",
+          "requesterUserId": "user-uuid-123",
+          "companyId": "company-uuid-123",
+          "listingId": "listing-uuid-123",
+          "tabs": [
+            {
+              "tab_key": "default",
+              "image_url": "https://cdn.example.com/ads/banner.jpg",
+              "click_url": "https://promo.example.com"
+            }
+          ],
+          "durationMs": 5000,
+          "viewProbability": 100,
+          "status": "accepted",
+          "isActive": true,
+          "impressionsCount": "10",
+          "clicksCount": "2",
+          "createdAt": "2025-12-01T10:00:00Z",
+          "updatedAt": "2025-12-08T10:00:00Z"
+        }
+      ]
+    },
+    "userCreateRequest": {
+      "method": "POST",
+      "path": "/ads/requests",
+      "description": "Usuario crea una solicitud de anuncio (status inicial: pending). Respeta límite max_ads_requests.",
+      "authentication": "Usuario logueado",
+      "request": {
+        "slotKey": "main_banner",
+        "tabKey": "default",
+        "imageUrl": "https://cdn.example.com/ads/mi-banner.jpg",
+        "clickUrl": "https://misitio.com/promo",
+        "durationMs": 5000
+      },
+      "response": {
+        "id": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+        "slotKey": "main_banner",
+        "requesterUserId": "user-uuid-123",
+        "tabs": [
+          {
+            "tab_key": "default",
+            "image_url": "https://cdn.example.com/ads/mi-banner.jpg",
+            "click_url": "https://misitio.com/promo"
+          }
+        ],
+        "durationMs": 5000,
+        "viewProbability": 100,
+        "status": "pending",
+        "isActive": true,
+        "createdAt": "2025-12-08T12:00:00Z"
+      }
+    },
+    "userListOwn": {
+      "method": "GET",
+      "path": "/ads/requests/own",
+      "description": "Lista las solicitudes de anuncios propias del usuario logueado.",
+      "authentication": "Usuario logueado",
+      "response": [
+        {
+          "id": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+          "slotKey": "main_banner",
+          "tabs": [
+            {
+              "tab_key": "default",
+              "image_url": "https://cdn.example.com/ads/mi-banner.jpg",
+              "click_url": "https://misitio.com/promo"
+            }
+          ],
+          "status": "pending",
+          "isActive": true,
+          "durationMs": 5000,
+          "createdAt": "2025-12-08T12:00:00Z"
+        }
+      ]
+    },
+    "userUpdateRequest": {
+      "method": "PATCH",
+      "path": "/ads/requests/:id",
+      "description": "Actualiza solicitud propia (solo si status=pending).",
+      "authentication": "Usuario logueado",
+      "request": {
+        "imageUrl": "https://cdn.example.com/ads/mi-banner-nuevo.jpg",
+        "clickUrl": "https://misitio.com/promo-v2",
+        "durationMs": 6000
+      },
+      "response": {
+        "id": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+        "status": "pending",
+        "tabs": [
+          {
+            "tab_key": "default",
+            "image_url": "https://cdn.example.com/ads/mi-banner-nuevo.jpg",
+            "click_url": "https://misitio.com/promo-v2"
+          }
+        ]
+      }
+    },
+    "userCancelRequest": {
+      "method": "POST",
+      "path": "/ads/requests/:id/cancel",
+      "description": "Cancela solicitud propia (status pending o accepted → rejected).",
+      "authentication": "Usuario logueado",
+      "request": {
+        "reason": "Cambio de planes"
+      },
+      "response": {
+        "id": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+        "status": "rejected",
+        "isActive": false
+      }
+    },
+    "adminListRequests": {
+      "method": "GET",
+      "path": "/ads/admin/requests",
+      "description": "Lista todas las solicitudes con filtros opcionales por status/slotKey. Solo admin.",
+      "authentication": "Admin",
+      "queryParams": {
+        "status": "pending",
+        "slotKey": "main_banner"
+      },
+      "response": [
+        {
+          "id": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+          "slotKey": "main_banner",
+          "requesterUserId": "user-uuid-123",
+          "tabs": [
+            {
+              "tab_key": "default",
+              "image_url": "https://cdn.example.com/ads/banner.jpg",
+              "click_url": "https://promo.com"
+            }
+          ],
+          "status": "pending",
+          "durationMs": 5000,
+          "createdAt": "2025-12-08T12:00:00Z"
+        }
+      ]
+    },
+    "adminReviewRequest": {
+      "method": "POST",
+      "path": "/ads/admin/requests/:id/review",
+      "description": "Admin aprueba o rechaza solicitud pendiente. Si acepta, valida max_ads_active del rol.",
+      "authentication": "Admin",
+      "request": {
+        "status": "accepted"
+      },
+      "response": {
+        "id": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+        "status": "accepted",
+        "isActive": true
+      }
+    },
+    "adminPauseRequest": {
+      "method": "POST",
+      "path": "/ads/admin/requests/:id/pause",
+      "description": "Admin pausa anuncio aceptado e isActive=true.",
+      "authentication": "Admin",
+      "response": {
+        "id": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+        "status": "accepted",
+        "isActive": false
+      }
+    },
+    "adminResumeRequest": {
+      "method": "POST",
+      "path": "/ads/admin/requests/:id/resume",
+      "description": "Admin reanuda anuncio aceptado e isActive=false.",
+      "authentication": "Admin",
+      "response": {
+        "id": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+        "status": "accepted",
+        "isActive": true
+      }
+    }
+  },
+  "meta": {
+    "notes": "ad_slot_ads es la tabla principal para anuncios. Cada fila representa una solicitud/anuncio con su propio estado. tabs es un JSONB array de {tab_key, image_url, click_url}.",
+    "statuses": {
+      "pending": "Solicitud en espera de aprobación admin",
+      "accepted": "Anuncio aceptado, puede estar activo o pausado",
+      "rejected": "Rechazado por admin o cancelado por usuario"
+    },
+    "quotas": {
+      "max_ads_requests": "Máximo de solicitudes PENDIENTES permitidas por rol",
+      "max_ads_active": "Máximo de anuncios ACTIVOS (status=accepted, isActive=true) permitidos por rol"
+    },
+    "commonErrors": {
+      "400": "Bad Request - falta requerida, límite excedido, solo pending ads se pueden editar",
+      "403": "Forbidden - solo tu propio ad o acceso admin",
+      "404": "Not Found - ad o slot no existe"
+    }
+  }
+}
+
+
+

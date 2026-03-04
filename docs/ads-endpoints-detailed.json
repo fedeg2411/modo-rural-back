@@ -1,0 +1,473 @@
+{
+  "endpoints": {
+    "adSlots": {
+      "listAllSlots": {
+        "method": "GET",
+        "path": "/ad-slots",
+        "description": "Obtiene la lista completa de slots de anuncios disponibles con su configuración de tabs.",
+        "authentication": "No requerida (público)",
+        "parameters": "Ninguno",
+        "response": {
+          "example": [
+            {
+              "key": "main_banner",
+              "name": "Banner Principal",
+              "description": null,
+              "adUbication": "ad_slot",
+              "isActive": true,
+              "durationMs": 5000,
+              "tabs": [
+                {
+                  "key": "default",
+                  "label": "General",
+                  "width_pct": 100,
+                  "height_pct": null,
+                  "order": 1
+                }
+              ],
+              "createdAt": "2025-12-01T10:00:00.000Z",
+              "updatedAt": "2025-12-08T10:00:00.000Z"
+            }
+          ],
+          "fields": {
+            "key": "Identificador único del slot (texto)",
+            "name": "Nombre del slot (para mostrar)",
+            "description": "Descripción opcional",
+            "adUbication": "Ubicación del slot en el frontend: 'ad_slot' o 'card'",
+            "isActive": "Si el slot está activo",
+            "durationMs": "Duración por defecto en ms para anuncios en este slot",
+            "tabs": "Array de tabs disponibles en el slot",
+            "createdAt": "Fecha de creación",
+            "updatedAt": "Fecha de última actualización"
+          }
+        }
+      },
+      "createSlot": {
+        "method": "POST",
+        "path": "/ad-slots/admin",
+        "description": "Crea un nuevo slot de anuncios. Solo acceso admin.",
+        "authentication": "Requerida (usuario admin)",
+        "request": {
+          "example": {
+            "key": "sidebar",
+            "label": "Sidebar Derecho",
+            "adUbication": "card",
+            "durationMs": 5000,
+            "tabs": [
+              {
+                "key": "section1",
+                "label": "Sección 1",
+                "width_pct": 100,
+                "order": 1
+              },
+              {
+                "key": "section2",
+                "label": "Sección 2",
+                "width_pct": 100,
+                "order": 2
+              }
+            ]
+          },
+          "fields": {
+            "key": "string (requerido, max 100 caracteres) - identificador único",
+            "label": "string (requerido, max 200 caracteres) - nombre visible",
+            "adUbication": "string (opcional, default 'ad_slot') - 'ad_slot' o 'card'",
+            "durationMs": "number (opcional, default 5000) - duración por defecto en ms, mín 500",
+            "tabs": "array (opcional) - configuración de tabs dentro del slot"
+          }
+        },
+        "response": {
+          "example": {
+            "key": "sidebar",
+            "name": "Sidebar Derecho",
+            "description": null,
+            "adUbication": "card",
+            "isActive": true,
+            "durationMs": 5000,
+            "tabs": [
+              {
+                "key": "section1",
+                "label": "Sección 1",
+                "width_pct": 100
+              }
+            ],
+            "createdAt": "2025-12-08T12:00:00.000Z",
+            "updatedAt": "2025-12-08T12:00:00.000Z"
+          }
+        }
+      },
+      "updateSlot": {
+        "method": "PATCH",
+        "path": "/ad-slots/admin/:key",
+        "description": "Actualiza la configuración de un slot existente. Solo acceso admin.",
+        "authentication": "Requerida (usuario admin)",
+        "urlParams": {
+          "key": "Identificador del slot a actualizar (string)"
+        },
+        "request": {
+          "example": {
+            "label": "Sidebar Derecho Actualizado",
+            "adUbication": "ad_slot",
+            "durationMs": 3000,
+            "tabs": [
+              {
+                "key": "section1",
+                "label": "Sección 1 Actualizada",
+                "width_pct": 50
+              }
+            ]
+          },
+          "fields": {
+            "key": "string (opcional) - nuevo identificador",
+            "label": "string (opcional) - nuevo nombre",
+            "adUbication": "string (opcional) - nueva ubicación: 'ad_slot' o 'card'",
+            "durationMs": "number (opcional) - nueva duración por defecto en ms, mín 500",
+            "tabs": "array (opcional) - nueva configuración de tabs"
+          }
+        },
+        "response": {
+          "same_as": "createSlot response"
+        }
+      },
+      "deleteSlot": {
+        "method": "DELETE",
+        "path": "/ad-slots/admin/:key",
+        "description": "Elimina un slot de anuncios. Solo acceso admin.",
+        "authentication": "Requerida (usuario admin)",
+        "urlParams": {
+          "key": "Identificador del slot a eliminar (string)"
+        },
+        "response": {
+          "example": {
+            "success": true
+          }
+        }
+      }
+    },
+    "ads": {
+      "renderAds": {
+        "method": "GET",
+        "path": "/ads/render",
+        "description": "Obtiene los anuncios activos para un slot y, opcionalmente, para un tab concreto. Usa la nueva tabla ad_slot_ads con tabs de imagen.",
+        "authentication": "No requerida (público)",
+        "queryParams": {
+          "slotKey": "string (requerido) - identificador del slot (ej: 'main_banner')",
+          "tabKey": "string (opcional) - identificador del tab dentro del slot (ej: 'default')"
+        },
+        "example": "GET /ads/render?slotKey=main_banner&tabKey=default",
+        "response": {
+          "example": [
+            {
+              "id": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+              "slotKey": "main_banner",
+              "requesterUserId": "auth-user-uuid-123",
+              "companyId": "company-uuid-123",
+              "listingId": "listing-uuid-123",
+              "tabs": [
+                {
+                  "tab_key": "default",
+                  "image_url": "https://supabase.../ads/banner.jpg",
+                  "click_url": "https://promo.ejemplo.com"
+                }
+              ],
+              "durationMs": 5000,
+              "viewProbability": 100,
+              "status": "accepted",
+              "isActive": true,
+              "impressionsCount": "10",
+              "clicksCount": "2",
+              "createdAt": "2025-12-01T10:00:00.000Z",
+              "updatedAt": "2025-12-08T10:00:00.000Z"
+            }
+          ],
+          "fields": {
+            "id": "UUID único del registro en ad_slot_ads",
+            "slotKey": "Slot donde se muestra",
+            "requesterUserId": "UUID del usuario que solicitó el anuncio (auth_user_id)",
+            "companyId": "UUID de la empresa asociada (opcional)",
+            "listingId": "UUID del listing asociado (opcional)",
+            "tabs": "Array de tabs con imagen y URL de clic",
+            "tabs[].tab_key": "Clave del tab dentro del slot",
+            "tabs[].image_url": "URL de la imagen a renderizar",
+            "tabs[].click_url": "URL destino del clic (opcional)",
+            "durationMs": "Duración en ms que el frontend puede usar para rotación",
+            "viewProbability": "Probabilidad de aparición (por ahora 100 fijo)",
+            "status": "Estado: 'pending', 'accepted' o 'rejected'",
+            "isActive": "Si el anuncio está activo para ser mostrado",
+            "impressionsCount": "Número de impresiones acumuladas",
+            "clicksCount": "Número de clics acumulados",
+            "createdAt": "Fecha de creación",
+            "updatedAt": "Fecha de última actualización"
+          }
+        }
+      },
+      "createAdRequest": {
+        "method": "POST",
+        "path": "/ads/requests",
+        "description": "Usuario crea una solicitud de nuevo anuncio (registro en ad_slot_ads). Estado inicial: 'pending'. Respeta los límites max_ads_requests del plan del usuario.",
+        "authentication": "Requerida (usuario logueado)",
+        "request": {
+          "example": {
+            "slotKey": "main_banner",
+            "tabKey": "default",
+            "imageUrl": "https://supabase.../ads/mi-banner.jpg",
+            "clickUrl": "https://misitio.com/promo",
+            "durationMs": 5000
+          },
+          "fields": {
+            "slotKey": "string (requerido) - identificador del slot",
+            "tabKey": "string (requerido) - identificador del tab dentro del slot",
+            "imageUrl": "string (requerido) - URL de la imagen",
+            "clickUrl": "string (opcional) - URL destino del clic",
+            "durationMs": "number (opcional, default 5000) - duración en ms, mín 500",
+            "companyId": "string (opcional) - UUID de la empresa asociada",
+            "listingId": "string (opcional) - UUID del listing asociado"
+          }
+        },
+        "response": {
+          "example": {
+            "id": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+            "slotKey": "main_banner",
+            "requesterUserId": "auth-user-uuid-123",
+            "companyId": "company-uuid-123",
+            "listingId": "listing-uuid-123",
+            "tabs": [
+              {
+                "tab_key": "default",
+                "image_url": "https://supabase.../ads/mi-banner.jpg",
+                "click_url": "https://misitio.com/promo"
+              }
+            ],
+            "durationMs": 5000,
+            "viewProbability": 100,
+            "status": "pending",
+            "isActive": true,
+            "createdAt": "2025-12-08T12:00:00.000Z",
+            "updatedAt": "2025-12-08T12:00:00.000Z"
+          },
+          "note": "Si el usuario alcanza el límite max_ads_requests de su rol, el backend devolverá 400 con un mensaje indicando que se alcanzó el máximo de solicitudes pendientes."
+        }
+      },
+      "listOwnRequests": {
+        "method": "GET",
+        "path": "/ads/requests/own",
+        "description": "Usuario obtiene la lista de sus propias solicitudes de anuncios (pendientes, aceptadas o rechazadas).",
+        "authentication": "Requerida (usuario logueado)",
+        "parameters": "Ninguno",
+        "response": {
+          "example": [
+            {
+              "id": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+              "slotKey": "main_banner",
+              "tabs": [
+                {
+                  "tab_key": "default",
+                  "image_url": "https://supabase.../ads/mi-banner.jpg",
+                  "click_url": "https://misitio.com/promo"
+                }
+              ],
+              "status": "pending",
+              "isActive": true,
+              "durationMs": 5000,
+              "createdAt": "2025-12-08T12:00:00.000Z"
+            }
+          ],
+          "note": "Ordenada por fecha de creación (más recientes primero)."
+        }
+      },
+      "updateOwnRequest": {
+        "method": "PATCH",
+        "path": "/ads/requests/:id",
+        "description": "Usuario actualiza su propia solicitud de anuncio. Solo permite actualizar solicitudes en estado 'pending'.",
+        "authentication": "Requerida (usuario logueado, debe ser el propietario)",
+        "urlParams": {
+          "id": "UUID del anuncio (registro en ad_slot_ads) a actualizar (string)"
+        },
+        "request": {
+          "example": {
+            "imageUrl": "https://supabase.../ads/mi-banner-nuevo.jpg",
+            "clickUrl": "https://misitio.com/promo-v2",
+            "durationMs": 6000
+          },
+          "fields": {
+            "imageUrl": "string (opcional) - nueva URL de imagen para el primer tab",
+            "clickUrl": "string (opcional) - nueva URL de clic para el primer tab",
+            "durationMs": "number (opcional) - nueva duración en ms"
+          },
+          "restrictions": "Solo se puede actualizar si el estado es 'pending'. No se puede cambiar slotKey ni tabKey después de crear la solicitud."
+        },
+        "response": {
+          "same_as": "createAdRequest response"
+        }
+      },
+      "cancelOwnRequest": {
+        "method": "POST",
+        "path": "/ads/requests/:id/cancel",
+        "description": "Usuario cancela su propia solicitud. Solo funciona en estados 'pending' o 'accepted'. El backend marca status='rejected' e isActive=false.",
+        "authentication": "Requerida (usuario logueado, debe ser el propietario)",
+        "urlParams": {
+          "id": "UUID del anuncio (registro en ad_slot_ads) a cancelar (string)"
+        },
+        "request": {
+          "example": {
+            "reason": "Cambio de planes"
+          },
+          "fields": {
+            "reason": "string (opcional, max 500) - motivo de la cancelación (actualmente solo usado de forma informativa)"
+          }
+        },
+        "response": {
+          "example": {
+            "id": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+            "status": "rejected",
+            "isActive": false
+          }
+        }
+      },
+      "adminListRequests": {
+        "method": "GET",
+        "path": "/ads/admin/requests",
+        "description": "Admin obtiene todas las solicitudes de anuncios con filtros opcionales sobre la tabla ad_slot_ads.",
+        "authentication": "Requerida (usuario admin)",
+        "queryParams": {
+          "status": "string (opcional) - filtrar por estado: pending, accepted, rejected",
+          "slotKey": "string (opcional) - filtrar por slot"
+        },
+        "example": "GET /ads/admin/requests?status=pending&slotKey=main_banner",
+        "response": {
+          "example": [
+            {
+              "id": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+              "slotKey": "main_banner",
+              "requesterUserId": "auth-user-uuid-123",
+              "tabs": [
+                {
+                  "tab_key": "default",
+                  "image_url": "https://supabase.../ads/banner.jpg",
+                  "click_url": "https://promo.com"
+                }
+              ],
+              "status": "pending",
+              "durationMs": 5000,
+              "createdAt": "2025-12-08T12:00:00.000Z"
+            }
+          ]
+        }
+      },
+      "adminReviewRequest": {
+        "method": "POST",
+        "path": "/ads/admin/requests/:id/review",
+        "description": "Admin acepta o rechaza una solicitud de anuncio pendiente. Si acepta, se valida max_ads_active del rol del usuario y se marca isActive=true.",
+        "authentication": "Requerida (usuario admin)",
+        "urlParams": {
+          "id": "UUID de la solicitud (registro en ad_slot_ads) a revisar (string)"
+        },
+        "request": {
+          "example": {
+            "status": "accepted"
+          },
+          "fields": {
+            "status": "string (requerido) - 'accepted' o 'rejected'"
+          }
+        },
+        "response": {
+          "example": {
+            "id": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+            "status": "accepted",
+            "isActive": true
+          },
+          "note": "Si el usuario alcanza el límite max_ads_active de su rol, el backend devolverá 400 indicando que se alcanzó el máximo de anuncios activos permitidos."
+        }
+      },
+      "adminPauseAd": {
+        "method": "POST",
+        "path": "/ads/admin/requests/:id/pause",
+        "description": "Admin pausa un anuncio activo (status='accepted' e isActive=true). El anuncio deja de mostrarse pero se puede reanudar.",
+        "authentication": "Requerida (usuario admin)",
+        "urlParams": {
+          "id": "UUID del anuncio (registro en ad_slot_ads) a pausar (string)"
+        },
+        "request": "Cuerpo vacío",
+        "response": {
+          "example": {
+            "id": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+            "status": "accepted",
+            "isActive": false
+          }
+        },
+        "restrictions": "Solo funciona en anuncios con status='accepted' e isActive=true."
+      },
+      "adminResumeAd": {
+        "method": "POST",
+        "path": "/ads/admin/requests/:id/resume",
+        "description": "Admin reanuda un anuncio aceptado que está inactivo (status='accepted' e isActive=false).",
+        "authentication": "Requerida (usuario admin)",
+        "urlParams": {
+          "id": "UUID del anuncio (registro en ad_slot_ads) a reanudar (string)"
+        },
+        "request": "Cuerpo vacío",
+        "response": {
+          "example": {
+            "id": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+            "status": "accepted",
+            "isActive": true
+          }
+        },
+        "restrictions": "Solo funciona en anuncios con status='accepted' e isActive=false."
+      }
+    }
+  },
+  "meta": {
+    "estados": {
+      "pending": "Solicitud enviada, esperando aprobación del admin",
+      "accepted": "Solicitud aceptada por admin, anuncio activo o pausable",
+      "rejected": "Rechazado por admin o cancelado por usuario"
+    },
+    "flujoTipico": {
+      "usuarioNormal": [
+        "1. GET /ad-slots → obtiene slots disponibles",
+        "2. GET /ads/render?slotKey=...&tabKey=...&type=... → ve anuncios activos",
+        "3. POST /ads/requests → crea una solicitud (estado: pending)",
+        "4. GET /ads/requests/own → ve sus solicitudes",
+        "5. PATCH /ads/requests/:id → actualiza si es pending",
+        "6. POST /ads/requests/:id/cancel → cancela si es pending o approved"
+      ],
+      "administrador": [
+        "1. GET /ad-slots → lista slots",
+        "2. POST /ad-slots/admin → crea nuevo slot",
+        "3. PATCH /ad-slots/admin/:key → actualiza slot",
+        "4. GET /ads/admin/requests → lista solicitudes pendientes",
+        "5. POST /ads/admin/requests/:id/review → aprueba/rechaza",
+        "6. POST /ads/admin/:id/pause → pausa ad activo",
+        "7. POST /ads/admin/:id/resume → reanuda ad pausado",
+        "8. DELETE /ad-slots/admin/:key → elimina slot si no tiene anuncios"
+      ]
+    },
+    "codigosErrorComunes": {
+      "400": {
+        "descripcion": "Bad Request - validación fallida",
+        "ejemplos": [
+          "slot no existe",
+          "tab no existe en el slot",
+          "tipo de anuncio inválido",
+          "Solo se pueden actualizar anuncios en estado pending",
+          "Solo se pueden cancelar anuncios en estado pending o approved"
+        ]
+      },
+      "403": {
+        "descripcion": "Forbidden - no tienes permiso",
+        "ejemplos": [
+          "No puedes actualizar anuncios de otros usuarios",
+          "Se requiere acceso admin para este endpoint"
+        ]
+      },
+      "404": {
+        "descripcion": "Not Found - recurso no existe",
+        "ejemplos": [
+          "Anuncio no encontrado",
+          "Slot no encontrado"
+        ]
+      }
+    }
+  }
+}

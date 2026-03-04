@@ -1,0 +1,59 @@
+{
+  "endpoint": "/role-limits/user/plan",
+  "method": "GET",
+  "description": "Obtiene el plan del usuario autenticado con sus límites de media y características disponibles. Este endpoint devuelve toda la información necesaria para validar si el usuario puede subir imágenes a una publicación.",
+  "authentication": "required (Bearer token o Supabase session)",
+  "response": {
+    "plan": {
+      "role": "string (nombre del rol, ej: premium)",
+      "name": "string (nombre formateado del rol, ej: Premium)",
+      "primaryColor": "string (color hex del plan, ej: #667eea)",
+      "bgGradient": "string (gradiente de fondo, ej: #667eea,#764ba2)",
+      "iconName": "string (nombre del ícono, ej: Crown)",
+      "price": "number|null (precio del plan, null si es gratuito)"
+    },
+    "limits": {
+      "maxListings": "number (máximo de publicaciones permitidas)",
+      "maxMediaPerListing": "number (máximo de imágenes por publicación)",
+      "maxContactRequests": "number (máximo de solicitudes de contacto)",
+      "canVerifyListings": "boolean (puede verificar/auto-aprobar publicaciones)",
+      "whatsappListening": "boolean (puede escuchar mensajes de WhatsApp)",
+      "canAccessAdmin": "boolean (acceso a panel de administrador)"
+    },
+    "features": {
+      "canVerifyListings": "boolean",
+      "whatsappListening": "boolean",
+      "canAccessAdmin": "boolean"
+    }
+  },
+  "example_request": "GET /role-limits/user/plan",
+  "example_response": {
+    "plan": {
+      "role": "premium",
+      "name": "Premium",
+      "primaryColor": "#667eea",
+      "bgGradient": "#667eea,#764ba2",
+      "iconName": "Crown",
+      "price": 9.99
+    },
+    "limits": {
+      "maxListings": 100,
+      "maxMediaPerListing": 10,
+      "maxContactRequests": 500,
+      "canVerifyListings": true,
+      "whatsappListening": true,
+      "canAccessAdmin": false
+    },
+    "features": {
+      "canVerifyListings": true,
+      "whatsappListening": true,
+      "canAccessAdmin": false
+    }
+  },
+  "usage_notes": [
+    "Use este endpoint al cargar la página de crear/editar publicación",
+    "Muestra el límite de imágenes disponibles para el plan del usuario",
+    "También devuelve información del plan para mostrar en la interfaz",
+    "Valide maxMediaPerListing para limitar el selector de imágenes en el frontend"
+  ]
+}

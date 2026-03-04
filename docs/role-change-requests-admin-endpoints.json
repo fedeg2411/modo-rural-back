@@ -1,0 +1,74 @@
+{
+  "module": "role-change-requests-admin",
+  "description": "Endpoints para que el administrador gestione las solicitudes de cambio de plan/rol de los usuarios.",
+  "baseUrl": "/role-change-requests",
+  "authentication": "Supabase JWT (admin)",
+  "endpoints": [
+    {
+      "method": "GET",
+      "url": "/role-change-requests",
+      "auth": "admin",
+      "query": {
+        "status": "pending | approved | rejected (opcional)",
+        "page": "default 1",
+        "limit": "default 20"
+      },
+      "response": {
+        "items": ["role change request"],
+        "total": "number",
+        "page": "number",
+        "limit": "number"
+      },
+      "notes": [
+        "Permite filtrar por estado y paginar resultados."
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "/role-change-requests/{id}",
+      "auth": "admin",
+      "response": "Detalle de la solicitud"
+    },
+    {
+      "method": "PATCH",
+      "url": "/role-change-requests/{id}/approve",
+      "auth": "admin",
+      "response": "Aprueba la solicitud, cambia el rol del usuario y marca processedAt."
+    },
+    {
+      "method": "PATCH",
+      "url": "/role-change-requests/{id}/reject",
+      "auth": "admin",
+      "response": "Rechaza la solicitud y marca processedAt."
+    },
+    {
+      "method": "PATCH",
+      "url": "/role-change-requests/{id}",
+      "auth": "admin",
+      "body": {
+        "email": "string (opcional)",
+        "phone": "string | null (opcional)",
+        "message": "string | null (opcional)"
+      },
+      "response": "Actualiza los datos de contacto o mensaje de la solicitud."
+    },
+    {
+      "method": "GET",
+      "url": "/role-change-requests/count/pending",
+      "auth": "admin",
+      "response": {
+        "count": "number"
+      },
+      "notes": [
+        "Retorna el número de solicitudes pendientes.",
+        "Útil para mostrar badges de notificación en el frontend (ej: badge rojo con número)."
+      ]
+    }
+  ],
+  "db": {
+    "table": "role_change_requests",
+    "statusFlow": "pending -> approved/rejected",
+    "whenApproved": "Se actualiza el rol del usuario al solicitado y processedAt se marca",
+    "whenRejected": "Solo se marca rejected y processedAt"
+  }
+}

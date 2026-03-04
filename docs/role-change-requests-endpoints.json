@@ -1,0 +1,79 @@
+{
+  "module": "role-change-requests",
+  "description": "Endpoints para que los usuarios soliciten cambio de plan/rol y para que administradores gestionen las solicitudes.",
+  "baseUrl": "/role-change-requests",
+  "authentication": "Supabase JWT",
+  "endpoints": [
+    {
+      "method": "POST",
+      "url": "/role-change-requests",
+      "auth": "required",
+      "body": {
+        "requestedRole": "string (rol destino, debe existir en role_limits)",
+        "email": "string",
+        "phone": "string | null",
+        "message": "string | null"
+      },
+      "response": {
+        "id": "uuid",
+        "userAuthId": "uuid",
+        "requestedRole": "string",
+        "email": "string",
+        "phone": "string | null",
+        "message": "string | null",
+        "status": "pending",
+        "createdAt": "ISO date",
+        "processedAt": null
+      },
+      "notes": [
+        "El usuario solo puede tener una solicitud pendiente. Si estaba aprobada/rechazada se reutiliza la fila y vuelve a estado 'pending'."
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "/role-change-requests/me",
+      "auth": "required",
+      "response": "Devuelve la solicitud actual del usuario o null"
+    },
+    {
+      "method": "GET",
+      "url": "/role-change-requests",
+      "auth": "admin",
+      "query": {
+        "status": "pending | approved | rejected",
+        "page": "default 1",
+        "limit": "default 20"
+      },
+      "response": {
+        "items": ["role change request"],
+        "total": "number",
+        "page": "number",
+        "limit": "number"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/role-change-requests/{id}",
+      "auth": "admin",
+      "response": "Detalle de la solicitud"
+    },
+    {
+      "method": "PATCH",
+      "url": "/role-change-requests/{id}/approve",
+      "auth": "admin",
+      "response": "Solicitud aprobada, usuario cambia de rol mediante usersService.setUserRoleLimit"
+    },
+    {
+      "method": "PATCH",
+      "url": "/role-change-requests/{id}/reject",
+      "auth": "admin",
+      "response": "Solicitud rechazada, status pasa a 'rejected'"
+    }
+  ],
+  "db": {
+    "table": "role_change_requests",
+    "statusFlow": "pending -> approved/rejected",
+    "whenApproved": "Se actualiza el rol del usuario al solicitado y processedAt se marca",
+    "whenRejected": "Solo se marca rejected y processedAt"
+  }
+}

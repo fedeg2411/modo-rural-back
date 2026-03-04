@@ -1,0 +1,25 @@
+{
+  "endpoint": "/role-limits/:role/can-upload-media",
+  "method": "GET",
+  "description": "Valida si el usuario puede subir más imágenes a una publicación según su rol.",
+  "params": {
+    "role": "string (nombre del rol, por ejemplo: premium, gratuito, etc.)"
+  },
+  "query": {
+    "currentCount": "number (cantidad de imágenes ya subidas en la publicación)"
+  },
+  "response": {
+    "canUpload": "boolean (true si puede subir más imágenes)",
+    "remaining": "number (cuántas imágenes puede subir todavía)",
+    "maxAllowed": "number (límite total de imágenes por publicación para ese rol)",
+    "currentCount": "number (cantidad actual de imágenes en la publicación)"
+  },
+  "example_request": "/role-limits/premium/can-upload-media?currentCount=3",
+  "example_response": {
+    "canUpload": true,
+    "remaining": 7,
+    "maxAllowed": 10,
+    "currentCount": 3
+  }
+}
+

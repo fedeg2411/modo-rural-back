@@ -1,0 +1,107 @@
+{
+  "endpoint": "/role-limits/user/status",
+  "method": "GET",
+  "description": "Obtiene el estado actual del usuario autenticado con todos los contadores: contact requests pending, contactos establecidos, listings creados, y límites asignados por rol.",
+  "authentication": "Bearer token (Supabase JWT)",
+  "url": "https://<host>/role-limits/user/status",
+  "includesUsageCounters": true,
+  "request": {
+    "headers": {
+      "Authorization": "Bearer {token}"
+    }
+  },
+  "response": {
+    "200": {
+      "user": {
+        "id": "uuid",
+        "role": "usuario | compania | usuario_plus | usuario_diamond | administrador"
+      },
+      "usage": {
+        "pendingContactRequests": {
+          "current": "número de solicitudes de contacto en estado 'pending'",
+          "limit": "límite máximo de solicitudes que el rol permite",
+          "remaining": "cuántas más solicitudes puede hacer"
+        },
+        "establishedContacts": {
+          "current": "número total de contactos establecidos (no bloqueados)"
+        },
+        "listings": {
+          "current": "número de publicaciones creadas",
+          "limit": "límite máximo de publicaciones que el rol permite",
+          "remaining": "cuántas más publicaciones puede crear"
+        },
+        "mediaPerListing": {
+          "limit": "máximo de imágenes/videos por publicación"
+        }
+      },
+      "limits": {
+        "maxListings": 10,
+        "maxContactRequests": 50,
+        "maxMediaPerListing": 10,
+        "canVerifyListings": false,
+        "whatsappListening": false,
+        "canAccessAdmin": false
+      }
+    }
+  },
+  "example_response": {
+    "user": {
+      "id": "550e8400-e29b-41d4-a716-446655440000",
+      "role": "usuario"
+    },
+    "usage": {
+      "pendingContactRequests": {
+        "current": 8,
+        "limit": 50,
+        "remaining": 42
+      },
+      "establishedContacts": {
+        "current": 12
+      },
+      "listings": {
+        "current": 3,
+        "limit": 10,
+        "remaining": 7
+      },
+      "mediaPerListing": {
+        "limit": 10
+      }
+    },
+    "limits": {
+      "maxListings": 10,
+      "maxContactRequests": 50,
+      "maxMediaPerListing": 10,
+      "canVerifyListings": false,
+      "whatsappListening": false,
+      "canAccessAdmin": false
+    }
+  },
+  "notes": [
+    "No modifica ningún endpoint existente, es completamente nuevo",
+    "Contadores actualizados en tiempo real desde la BD",
+    "Útil para mostrar en el dashboard del usuario su estado actual",
+    "Las solicitudes de contacto pendientes son las que se cuentan contra el límite",
+    "Los contactos establecidos son informativos, no tienen límite",
+    "Require autenticación Supabase"
+  ],
+  "validation_endpoints": [
+    {
+      "endpoint": "/role-limits/{role}/can-create-listing",
+      "method": "GET",
+      "query": "currentCount=<publicaciones_actuales>",
+      "purpose": "Valida si puede crear otra publicación"
+    },
+    {
+      "endpoint": "/role-limits/{role}/can-send-contact-request",
+      "method": "GET",
+      "query": "currentCount=<contact_requests_pending>",
+      "purpose": "Valida si puede enviar otra solicitud de contacto"
+    },
+    {
+      "endpoint": "/role-limits/{role}/can-upload-media",
+      "method": "GET",
+      "query": "currentCount=<media_actual_por_listing>",
+      "purpose": "Valida si puede subir más medios en una publicación"
+    }
+  ]
+}

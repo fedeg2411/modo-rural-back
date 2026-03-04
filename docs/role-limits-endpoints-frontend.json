@@ -1,0 +1,95 @@
+{
+  "public": [
+    {
+      "name": "getRoleLimits",
+      "method": "GET",
+      "path": "/role-limits/:role",
+      "description": "Obtiene los límites configurados para el rol."
+    },
+    {
+      "name": "canCreateListing",
+      "method": "GET",
+      "path": "/role-limits/:role/can-create-listing?currentCount=5",
+      "description": "Valida si el usuario puede crear otra publicación según su rol."
+    },
+    {
+      "name": "canSendContactRequest",
+      "method": "GET",
+      "path": "/role-limits/:role/can-send-contact-request?currentCount=2",
+      "description": "Valida si el usuario puede enviar otra solicitud de contacto."
+    },
+    {
+      "name": "canUploadMedia",
+      "method": "GET",
+      "path": "/role-limits/:role/can-upload-media?currentCount=4",
+      "description": "Valida si el usuario puede subir más archivos a una publicación."
+    },
+    {
+      "name": "getRolePermissions",
+      "method": "GET",
+      "path": "/role-limits/:role/permissions",
+      "description": "Devuelve los permisos especiales del rol."
+    },
+    {
+      "name": "listAllRolesLimits",
+      "method": "GET",
+      "path": "/role-limits",
+      "description": "Lista todos los roles y sus límites configurados."
+    }
+  ],
+  "admin": [
+    {
+      "name": "listUsersWithLimits",
+      "method": "GET",
+      "path": "/role-limits/admin/users?page=1&limit=20",
+      "description": "Lista todos los usuarios con sus roles y límites asignados."
+    },
+    {
+      "name": "getUserRoleLimit",
+      "method": "GET",
+      "path": "/role-limits/admin/users/:userId/role-limit",
+      "description": "Obtiene los límites del rol asignado a un usuario."
+    },
+    {
+      "name": "setUserRole",
+      "method": "PATCH",
+      "path": "/role-limits/admin/users/:userId/role-limit",
+      "body": { "role": "compania" },
+      "description": "Cambia el rol de un usuario."
+    },
+    {
+      "name": "listAllRolesWithLimits",
+      "method": "GET",
+      "path": "/role-limits/admin/roles",
+      "description": "Lista todos los roles con sus límites (admin)."
+    },
+    {
+      "name": "createRoleLimit",
+      "method": "POST",
+      "path": "/role-limits/admin/roles",
+      "body": {
+        "role": "premium",
+        "maxListings": 100,
+        "maxContactRequests": 200,
+        "maxMediaPerListing": 20,
+        "canVerifyListings": false,
+        "whatsappListening": true,
+        "canAccessAdmin": false
+      },
+      "description": "Crea un nuevo rol con límites."
+    },
+    {
+      "name": "updateRoleLimit",
+      "method": "PATCH",
+      "path": "/role-limits/admin/roles/:role",
+      "body": { "maxListings": 75 },
+      "description": "Actualiza los límites de un rol existente."
+    },
+    {
+      "name": "deleteRoleLimit",
+      "method": "DELETE",
+      "path": "/role-limits/admin/roles/:role",
+      "description": "Elimina un rol de límites."
+    }
+  ]
+}

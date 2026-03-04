@@ -1,0 +1,555 @@
+{
+  "apiVersion": "1.0",
+  "title": "Role Limits & User Management API",
+  "description": "Endpoints para gestión de límites de roles y administración de usuarios",
+  "baseUrl": "/role-limits",
+  "endpoints": {
+    "roleLimits": {
+      "getByRole": {
+        "method": "GET",
+        "path": "/role-limits/:role",
+        "description": "Obtiene los límites completos de un rol específico",
+        "params": {
+          "role": "string (nolog, usuario, compania, administrador)"
+        },
+        "response": {
+          "role": "string",
+          "maxListings": "number | null",
+          "maxContactRequests": "number | null",
+          "maxMediaPerListing": "number | null",
+          "canVerifyListings": "boolean",
+          "whatsappListening": "boolean",
+          "canAccessAdmin": "boolean"
+        },
+        "example": {
+          "request": "GET /role-limits/compania",
+          "response": {
+            "role": "compania",
+            "maxListings": 50,
+            "maxContactRequests": 100,
+            "maxMediaPerListing": 10,
+            "canVerifyListings": false,
+            "whatsappListening": true,
+            "canAccessAdmin": false
+          }
+        }
+      },
+      "canCreateListing": {
+        "method": "GET",
+        "path": "/role-limits/:role/can-create-listing",
+        "description": "Valida si el usuario puede crear otra publicación según su rol",
+        "params": {
+          "role": "string"
+        },
+        "query": {
+          "currentCount": "number (número de publicaciones actuales del usuario)"
+        },
+        "response": {
+          "allowed": "boolean",
+          "limit": "number | null",
+          "currentCount": "number"
+        },
+        "example": {
+          "request": "GET /role-limits/usuario/can-create-listing?currentCount=5",
+          "response": {
+            "allowed": true,
+            "limit": 10,
+            "currentCount": 5
+          }
+        }
+      },
+      "canSendContactRequest": {
+        "method": "GET",
+        "path": "/role-limits/:role/can-send-contact-request",
+        "description": "Valida si el usuario puede enviar otra solicitud de contacto",
+        "params": {
+          "role": "string"
+        },
+        "query": {
+          "currentCount": "number (número de solicitudes actuales del usuario)"
+        },
+        "response": {
+          "allowed": "boolean",
+          "limit": "number | null",
+          "currentCount": "number"
+        },
+        "example": {
+          "request": "GET /role-limits/usuario/can-send-contact-request?currentCount=12",
+          "response": {
+            "allowed": false,
+            "limit": 10,
+            "currentCount": 12
+          }
+        }
+      },
+      "canUploadMedia": {
+        "method": "GET",
+        "path": "/role-limits/:role/can-upload-media",
+        "description": "Valida si el usuario puede subir más archivos a una publicación",
+        "params": {
+          "role": "string"
+        },
+        "query": {
+          "currentCount": "number (número de archivos actuales en la publicación)"
+        },
+        "response": {
+          "allowed": "boolean",
+          "limit": "number | null",
+          "currentCount": "number"
+        },
+        "example": {
+          "request": "GET /role-limits/usuario/can-upload-media?currentCount=8",
+          "response": {
+            "allowed": true,
+            "limit": 10,
+            "currentCount": 8
+          }
+        }
+      },
+      "getPermissions": {
+        "method": "GET",
+        "path": "/role-limits/:role/permissions",
+        "description": "Devuelve los permisos especiales del rol",
+        "params": {
+          "role": "string"
+        },
+        "response": {
+          "canVerifyListings": "boolean",
+          "whatsappListening": "boolean",
+          "canAccessAdmin": "boolean"
+        },
+        "example": {
+          "request": "GET /role-limits/administrador/permissions",
+          "response": {
+            "canVerifyListings": true,
+            "whatsappListening": true,
+            "canAccessAdmin": true
+          }
+        }
+      },
+      "listAll": {
+        "method": "GET",
+        "path": "/role-limits",
+        "description": "Lista todos los roles con sus límites configurados",
+        "authentication": false,
+        "response": "array de role_limits",
+        "example": {
+          "request": "GET /role-limits",
+          "response": [
+            {
+              "role": "nolog",
+              "maxListings": 0,
+              "maxContactRequests": 0,
+              "maxMediaPerListing": 0,
+              "canVerifyListings": false,
+              "whatsappListening": false,
+              "canAccessAdmin": false
+            },
+            {
+              "role": "usuario",
+              "maxListings": 10,
+              "maxContactRequests": 20,
+              "maxMediaPerListing": 5,
+              "canVerifyListings": false,
+              "whatsappListening": false,
+              "canAccessAdmin": false
+            }
+          ]
+        }
+      },
+      "create": {
+        "method": "POST",
+        "path": "/role-limits",
+        "description": "Crea un nuevo rol con límites (admin only)",
+        "authentication": true,
+        "authGuard": "SupabaseAuthGuard",
+        "body": {
+          "role": "string (REQUIRED)",
+          "maxListings": "number | null",
+          "maxContactRequests": "number | null",
+          "maxMediaPerListing": "number | null",
+          "canVerifyListings": "boolean",
+          "whatsappListening": "boolean",
+          "canAccessAdmin": "boolean"
+        },
+        "response": "objeto role_limit creado",
+        "example": {
+          "request": {
+            "method": "POST",
+            "url": "/role-limits",
+            "body": {
+              "role": "premium",
+              "maxListings": 100,
+              "maxContactRequests": 200,
+              "maxMediaPerListing": 20,
+              "canVerifyListings": false,
+              "whatsappListening": true,
+              "canAccessAdmin": false
+            }
+          },
+          "response": {
+            "role": "premium",
+            "maxListings": 100,
+            "maxContactRequests": 200,
+            "maxMediaPerListing": 20,
+            "canVerifyListings": false,
+            "whatsappListening": true,
+            "canAccessAdmin": false
+          }
+        }
+      },
+      "update": {
+        "method": "PATCH",
+        "path": "/role-limits/:role",
+        "description": "Actualiza los límites de un rol existente (admin only)",
+        "authentication": true,
+        "authGuard": "SupabaseAuthGuard",
+        "params": {
+          "role": "string"
+        },
+        "body": {
+          "maxListings": "number | null (optional)",
+          "maxContactRequests": "number | null (optional)",
+          "maxMediaPerListing": "number | null (optional)",
+          "canVerifyListings": "boolean (optional)",
+          "whatsappListening": "boolean (optional)",
+          "canAccessAdmin": "boolean (optional)"
+        },
+        "response": "objeto role_limit actualizado",
+        "example": {
+          "request": {
+            "method": "PATCH",
+            "url": "/role-limits/usuario",
+            "body": {
+              "maxListings": 15,
+              "maxContactRequests": 25
+            }
+          },
+          "response": {
+            "role": "usuario",
+            "maxListings": 15,
+            "maxContactRequests": 25,
+            "maxMediaPerListing": 5,
+            "canVerifyListings": false,
+            "whatsappListening": false,
+            "canAccessAdmin": false
+          }
+        }
+      },
+      "delete": {
+        "method": "DELETE",
+        "path": "/role-limits/:role",
+        "description": "Elimina un rol de límites (admin only)",
+        "authentication": true,
+        "authGuard": "SupabaseAuthGuard",
+        "params": {
+          "role": "string"
+        },
+        "response": {
+          "message": "string",
+          "deletedRole": "string"
+        },
+        "example": {
+          "request": "DELETE /role-limits/trial",
+          "response": {
+            "message": "Role limit deleted successfully",
+            "deletedRole": "trial"
+          }
+        }
+      }
+    },
+    "adminUserManagement": {
+      "listUsersWithLimits": {
+        "method": "GET",
+        "path": "/role-limits/admin/users",
+        "description": "Lista todos los usuarios con sus roles y límites asignados (admin only)",
+        "authentication": true,
+        "authGuard": "SupabaseAuthGuard",
+        "query": {
+          "page": "number (default: 1)",
+          "limit": "number (default: 20, max: 100)"
+        },
+        "response": {
+          "items": "array de usuarios con roleLimit",
+          "total": "number",
+          "page": "number",
+          "limit": "number"
+        },
+        "example": {
+          "request": "GET /role-limits/admin/users?page=1&limit=20",
+          "response": {
+            "items": [
+              {
+                "authUserId": "uuid",
+                "email": "user@example.com",
+                "name": "John Doe",
+                "lastName": "Doe",
+                "role": "usuario",
+                "roleLimit": {
+                  "role": "usuario",
+                  "maxListings": 10,
+                  "maxContactRequests": 20,
+                  "maxMediaPerListing": 5,
+                  "canVerifyListings": false,
+                  "whatsappListening": false,
+                  "canAccessAdmin": false
+                },
+                "createdAt": "2025-11-21T00:00:00.000Z"
+              }
+            ],
+            "total": 150,
+            "page": 1,
+            "limit": 20
+          }
+        }
+      },
+      "getUserRoleLimit": {
+        "method": "GET",
+        "path": "/role-limits/admin/users/:userId/role-limit",
+        "description": "Obtiene el roleLimit asignado a un usuario específico",
+        "authentication": true,
+        "authGuard": "SupabaseAuthGuard",
+        "params": {
+          "userId": "string (auth_user_id)"
+        },
+        "response": "objeto RoleLimit | null",
+        "example": {
+          "request": "GET /role-limits/admin/users/abc123-uuid/role-limit",
+          "response": {
+            "role": "compania",
+            "maxListings": 50,
+            "maxContactRequests": 100,
+            "maxMediaPerListing": 10,
+            "canVerifyListings": false,
+            "whatsappListening": true,
+            "canAccessAdmin": false
+          }
+        }
+      },
+      "setUserRoleLimit": {
+        "method": "PATCH",
+        "path": "/role-limits/admin/users/:userId/role-limit",
+        "description": "Asigna un nuevo rol a un usuario (admin only)",
+        "authentication": true,
+        "authGuard": "SupabaseAuthGuard",
+        "params": {
+          "userId": "string (auth_user_id)"
+        },
+        "body": {
+          "role": "string (nolog, usuario, compania, administrador)"
+        },
+        "response": "objeto User actualizado con roleLimit",
+        "example": {
+          "request": {
+            "method": "PATCH",
+            "url": "/role-limits/admin/users/abc123-uuid/role-limit",
+            "body": {
+              "role": "compania"
+            }
+          },
+          "response": {
+            "authUserId": "abc123-uuid",
+            "email": "company@example.com",
+            "name": "Company Name",
+            "role": "compania",
+            "roleLimit": {
+              "role": "compania",
+              "maxListings": 50,
+              "maxContactRequests": 100,
+              "maxMediaPerListing": 10,
+              "canVerifyListings": false,
+              "whatsappListening": true,
+              "canAccessAdmin": false
+            },
+            "createdAt": "2025-11-21T00:00:00.000Z"
+          }
+        }
+      },
+      "getAllRolesWithLimits": {
+        "method": "GET",
+        "path": "/role-limits/admin/roles",
+        "description": "Lista todos los roles disponibles con sus límites (admin only)",
+        "authentication": true,
+        "authGuard": "SupabaseAuthGuard",
+        "response": "array de role_limits",
+        "example": {
+          "request": "GET /role-limits/admin/roles",
+          "response": [
+            {
+              "role": "nolog",
+              "maxListings": 0,
+              "maxContactRequests": 0,
+              "maxMediaPerListing": 0,
+              "canVerifyListings": false,
+              "whatsappListening": false,
+              "canAccessAdmin": false
+            },
+            {
+              "role": "usuario",
+              "maxListings": 10,
+              "maxContactRequests": 20,
+              "maxMediaPerListing": 5,
+              "canVerifyListings": false,
+              "whatsappListening": false,
+              "canAccessAdmin": false
+            },
+            {
+              "role": "compania",
+              "maxListings": 50,
+              "maxContactRequests": 100,
+              "maxMediaPerListing": 10,
+              "canVerifyListings": false,
+              "whatsappListening": true,
+              "canAccessAdmin": false
+            },
+            {
+              "role": "administrador",
+              "maxListings": null,
+              "maxContactRequests": null,
+              "maxMediaPerListing": null,
+              "canVerifyListings": true,
+              "whatsappListening": true,
+              "canAccessAdmin": true
+            }
+          ]
+        }
+      },
+      "createNewRole": {
+        "method": "POST",
+        "path": "/role-limits/admin/roles",
+        "description": "Crea un nuevo rol con límites (admin only)",
+        "authentication": true,
+        "authGuard": "SupabaseAuthGuard",
+        "body": {
+          "role": "string (REQUIRED)",
+          "maxListings": "number | null",
+          "maxContactRequests": "number | null",
+          "maxMediaPerListing": "number | null",
+          "canVerifyListings": "boolean",
+          "whatsappListening": "boolean",
+          "canAccessAdmin": "boolean"
+        },
+        "response": "objeto role_limit creado",
+        "example": {
+          "request": {
+            "method": "POST",
+            "url": "/role-limits/admin/roles",
+            "body": {
+              "role": "trial",
+              "maxListings": 2,
+              "maxContactRequests": 5,
+              "maxMediaPerListing": 3,
+              "canVerifyListings": false,
+              "whatsappListening": false,
+              "canAccessAdmin": false
+            }
+          },
+          "response": {
+            "role": "trial",
+            "maxListings": 2,
+            "maxContactRequests": 5,
+            "maxMediaPerListing": 3,
+            "canVerifyListings": false,
+            "whatsappListening": false,
+            "canAccessAdmin": false
+          }
+        }
+      },
+      "updateRoleLimits": {
+        "method": "PATCH",
+        "path": "/role-limits/admin/roles/:role",
+        "description": "Actualiza límites de un rol existente (admin only)",
+        "authentication": true,
+        "authGuard": "SupabaseAuthGuard",
+        "params": {
+          "role": "string"
+        },
+        "body": {
+          "maxListings": "number | null (optional)",
+          "maxContactRequests": "number | null (optional)",
+          "maxMediaPerListing": "number | null (optional)",
+          "canVerifyListings": "boolean (optional)",
+          "whatsappListening": "boolean (optional)",
+          "canAccessAdmin": "boolean (optional)"
+        },
+        "response": "objeto role_limit actualizado",
+        "example": {
+          "request": {
+            "method": "PATCH",
+            "url": "/role-limits/admin/roles/compania",
+            "body": {
+              "maxListings": 75,
+              "whatsappListening": true
+            }
+          },
+          "response": {
+            "role": "compania",
+            "maxListings": 75,
+            "maxContactRequests": 100,
+            "maxMediaPerListing": 10,
+            "canVerifyListings": false,
+            "whatsappListening": true,
+            "canAccessAdmin": false
+          }
+        }
+      },
+      "deleteRole": {
+        "method": "DELETE",
+        "path": "/role-limits/admin/roles/:role",
+        "description": "Elimina un rol de límites (admin only, no eliminar roles en uso)",
+        "authentication": true,
+        "authGuard": "SupabaseAuthGuard",
+        "params": {
+          "role": "string"
+        },
+        "response": {
+          "message": "string",
+          "deletedRole": "string"
+        },
+        "example": {
+          "request": "DELETE /role-limits/admin/roles/trial",
+          "response": {
+            "message": "Role limit deleted successfully",
+            "deletedRole": "trial"
+          }
+        }
+      }
+    }
+  },
+  "dataModels": {
+    "RoleLimit": {
+      "role": "string (PK) - nolog, usuario, compania, administrador, etc.",
+      "maxListings": "number | null - máximo de publicaciones permitidas (null = ilimitado)",
+      "maxContactRequests": "number | null - máximo de solicitudes de contacto (null = ilimitado)",
+      "maxMediaPerListing": "number | null - máximo de archivos por publicación (null = ilimitado)",
+      "canVerifyListings": "boolean - puede verificar publicaciones",
+      "whatsappListening": "boolean - tiene escucha de WhatsApp",
+      "canAccessAdmin": "boolean - puede acceder al panel de administración"
+    },
+    "User": {
+      "authUserId": "string (PK) - UUID de Supabase Auth",
+      "email": "string - correo electrónico único",
+      "name": "string | null - nombre",
+      "lastName": "string | null - apellido",
+      "location": "string | null - ubicación",
+      "phone": "string | null - teléfono",
+      "role": "string - nolog, usuario, compania, administrador",
+      "roleLimit": "RoleLimit | null - límites del rol (relación ManyToOne con role_limits)",
+      "createdAt": "Date - fecha de creación"
+    }
+  },
+  "authentication": {
+    "type": "Supabase JWT",
+    "guard": "SupabaseAuthGuard",
+    "header": "Authorization: Bearer <token>",
+    "note": "Los endpoints marcados con authentication: true requieren token JWT válido de Supabase. El userId se obtiene de req.user.sub"
+  },
+  "notes": {
+    "relationship": "La tabla users tiene una columna 'role' que es FK a role_limits.role. No hay columna role_limit en users.",
+    "roleValues": "Los valores válidos para role son: 'nolog', 'usuario', 'compania', 'administrador'",
+    "nullLimits": "Si un límite es null, significa que no hay restricción (ilimitado)",
+    "adminAccess": "Solo usuarios con role='administrador' pueden acceder a endpoints /admin/*",
+    "eagerLoading": "Por defecto la relación roleLimit no se carga automáticamente. Usar findOne o findWithFilters para incluir la relación.",
+    "validationFlow": "1. Frontend llama a can-create-listing/can-send-contact-request/can-upload-media antes de permitir la acción. 2. Backend valida contra el límite del rol. 3. Si allowed=true, frontend procede con la acción."
+  }
+}

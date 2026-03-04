@@ -1,0 +1,35 @@
+{
+  "endpoint": "/categories/:id/upload-icon",
+  "method": "POST",
+  "description": "Sube un icono para una categoría. Elimina automáticamente el icono anterior de Supabase Storage y guarda solo la última imagen.",
+  "request": {
+    "headers": {
+      "Content-Type": "multipart/form-data"
+    },
+    "params": {
+      "id": "ID de la categoría a la que se le asigna el icono"
+    },
+    "body": {
+      "file": "Archivo de imagen (campo 'file')"
+    }
+  },
+  "response": {
+    "200": {
+      "category": {
+        "id": "string",
+        "name": "string",
+        "slug": "string",
+        "iconUrl": "string (ruta en Supabase Storage)",
+        "...": "otros campos de la categoría"
+      }
+    },
+    "400": {
+      "message": "file is required"
+    }
+  },
+  "notes": [
+    "Si la categoría ya tenía un icono, el archivo anterior se elimina de Supabase Storage automáticamente.",
+    "Solo queda almacenada la última imagen subida.",
+    "El frontend solo debe enviar el archivo, el backend gestiona la limpieza y actualización."
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "module": "email",
+  "description": "Endpoints para enviar correos personalizados usando múltiples cuentas SMTP configuradas. El HTML se envía desde el frontend con estilos en línea para profesionalismo.",
+  "baseUrl": "/email",
+  "authentication": "Supabase JWT",
+  "smtpTargets": [
+    {
+      "name": "notificaciones",
+      "from": "notificaciones@modorural.com",
+      "description": "Para notificaciones del sistema y alertas"
+    },
+    {
+      "name": "ventas",
+      "from": "ventas@modorural.com",
+      "description": "Para comunicaciones de ventas y ofertas"
+    },
+    {
+      "name": "usuarios",
+      "from": "usuarios@modorural.com",
+      "description": "Para comunicaciones de usuarios y respuestas de soporte"
+    }
+  ],
+  "endpoints": [
+    {
+      "method": "POST",
+      "url": "/email/send",
+      "auth": "required",
+      "description": "Enviar correo con HTML personalizado desde el frontend",
+      "body": {
+        "target": "notificaciones | ventas | usuarios",
+        "to": "string | string[] - Email o array de emails",
+        "subject": "string - Asunto del correo",
+        "html": "string - Contenido HTML con estilos en línea (Tailwind, inline styles, etc)",
+        "cc": "string[] (opcional) - Copias",
+        "bcc": "string[] (opcional) - Copias ocultas"
+      },
+      "response": {
+        "success": "boolean",
+        "messageId": "string",
+        "target": "string",
+        "to": "string | string[]"
+      },
+      "notes": [
+        "El HTML debe estar optimizado con estilos en línea para compatibilidad con clientes de email",
+        "El 'from' se establece automáticamente según el target",
+        "Ejemplo: usar Tailwind CSS o estilos inline para garantizar compatibilidad",
+        "Se pueden enviar a múltiples destinatarios en el array 'to'"
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "/email/targets",
+      "auth": "required",
+      "description": "Obtener lista de targets SMTP disponibles",
+      "response": {
+        "targets": ["notificaciones", "ventas", "usuarios"]
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/email/verify/:target",
+      "auth": "required",
+      "description": "Verificar conexión a un SMTP específico",
+      "response": {
+        "success": "boolean",
+        "target": "string",
+        "message": "string"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "/email/verify",
+      "auth": "required",
+      "description": "Verificar todas las conexiones SMTP",
+      "response": {
+        "notificaciones": "boolean",
+        "ventas": "boolean",
+        "usuarios": "boolean"
+      }
+    },
+    {
+      "method": "PATCH",
+      "url": "/email/reload-config",
+      "auth": "required",
+      "description": "Recargar configuraciones SMTP desde smtp-config.json",
+      "response": {
+        "message": "SMTP configurations reloaded",
+        "targets": ["notificaciones", "ventas", "usuarios"]
+      }
+    }
+  ],
+  "ejemplos": [
+    {
+      "name": "Notificación de usuario aprobado",
+      "target": "notificaciones",
+      "method": "POST /email/send",
+      "payload": {
+        "target": "notificaciones",
+        "to": "usuario@example.com",
+        "subject": "Tu solicitud de cambio de plan ha sido aprobada",
+        "html": "<html><body style='font-family: Arial; color: #333;'><h2 style='color: #2563eb;'>¡Felicidades!</h2><p>Tu cambio de plan ha sido aprobado.</p><p><strong>Nuevo plan:</strong> Usuario Diamond</p></body></html>"
+      }
+    },
+    {
+      "name": "Email de ventas con oferta",
+      "target": "ventas",
+      "method": "POST /email/send",
+      "payload": {
+        "target": "ventas",
+        "to": ["cliente1@example.com", "cliente2@example.com"],
+        "subject": "Oferta especial para ti - 30% descuento",
+        "html": "<html><body style='font-family: Arial;'><h1 style='color: #ca8a04;'>Oferta Especial</h1><p>Solo por hoy: 30% descuento en todos los planes</p><a href='https://modorural.com/plans' style='background-color: #2563eb; color: white; padding: 10px 20px; text-decoration: none; display: inline-block;'>Ver planes</a></body></html>"
+      }
+    },
+    {
+      "name": "Respuesta de soporte",
+      "target": "usuarios",
+      "method": "POST /email/send",
+      "payload": {
+        "target": "usuarios",
+        "to": "soporte@example.com",
+        "subject": "Respuesta a tu consulta",
+        "html": "<html><body style='font-family: Arial; line-height: 1.6;'><h2>Hola,</h2><p>Gracias por tu consulta. Aquí está nuestra respuesta:</p><p>...</p></body></html>"
+      }
+    }
+  ],
+  "configuracion": {
+    "archivo": "smtp-config.json",
+    "ubicacion": "raiz del proyecto",
+    "formato": {
+      "smtpConfigs": "Array de objetos con configuración SMTP",
+      "target": "Identificador único (notificaciones, ventas, usuarios)",
+      "from": "Email remitente para este target",
+      "host": "Servidor SMTP",
+      "port": "Puerto SMTP (465 para SSL, 587 para TLS)",
+      "secure": "boolean - true para SSL, false para TLS",
+      "auth": "Credenciales (user, pass)"
+    }
+  }
+}
